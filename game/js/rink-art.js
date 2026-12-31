@@ -242,7 +242,6 @@ function drawSweepers(ctx, stone, sweeping, t) {
   const [x, y] = toPx(stone.x, stone.y);
   sweeper(ctx, x - 58, y - 74, -1, '#2456a6', t, sweeping);
   sweeper(ctx, x - 58, y + 30, 1, '#147a5e', t, sweeping);
-  if (sweeping) pill(ctx, x - 64, y - 148, 'SWEEP! BENDING IT…', '900 23px system-ui', '#7ef0c1', 'center');
 }
 
 // Delivery thrower: low slide, trailing leg straight, arm down to the handle.
@@ -367,19 +366,19 @@ function sheet(ctx, t, zoomed = false, people = true) {
   }
   ctx.restore();
   if (!zoomed) {
-    pill(ctx, ...toPx(SHEET.hogX, SHEET.halfWidth - 0.45), 'HOG LINE', '900 17px system-ui', '#ffb3a7', 'center');
-    pill(ctx, ...toPx(15.9, SHEET.halfWidth - 0.45), 'FREE-GUARD ZONE', '900 16px system-ui', '#ffd75e', 'center');
-    pill(ctx, ...toPx(SHEET.teeX, -SHEET.houseR - 0.55), 'THE HOUSE', '900 17px system-ui', '#ffffff', 'center');
-    ctx.font = '900 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#173a5e';
-    ctx.fillText('DELIVERY END', fx, OY - 132);
+    ctx.font = '800 11px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#173a5e99';
+    ctx.fillText('HOG LINE', ...toPx(SHEET.hogX, SHEET.halfWidth - 0.22));
+    ctx.fillText('FREE-GUARD ZONE', ...toPx(15.9, SHEET.halfWidth - 0.22));
+    ctx.fillText('THE HOUSE', ...toPx(SHEET.teeX, -SHEET.houseR - 0.32));
+    ctx.fillText('DELIVERY END', fx, OY - 126);
     // Waiting-stone rack on a wooden bench, bottom-left
     ctx.fillStyle = '#7c4f2c'; ctx.beginPath(); ctx.roundRect(58, 512, 216, 14, 6); ctx.fill();
     ctx.fillRect(70, 526, 12, 20); ctx.fillRect(250, 526, 12, 20);
     for (let i = 0; i < 8; i++)
       stoneAt(ctx, 88 + (i % 4) * 52, 462 + Math.floor(i / 4) * 38, 16, i % 2 ? TEAMS.rival : TEAMS.you, i * 0.7);
-    ctx.fillStyle = '#173a5e'; ctx.font = '900 13px system-ui'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#173a5e'; ctx.font = '800 11px system-ui'; ctx.textAlign = 'left';
     ctx.fillText('WAITING STONES', 62, 440);
-    pill(ctx, 306, 520, 'ICE −4.5°C · SPEED 24.5s', '900 15px system-ui', '#bfe3ef');
+    ctx.fillStyle = '#173a5e99'; ctx.font = '800 11px system-ui'; ctx.textAlign = 'left'; ctx.fillText('ICE −4.5°C · SPEED 24.5s', 306, 520);
     if (people) { teammate(ctx, 392, 196, '#2456a6', t); thrower(ctx, t); }
   }
 }
@@ -418,6 +417,28 @@ function trophy(ctx, t) {
   stoneAt(ctx, cx + 158, cy + 130, 27, TEAMS.rival, -0.5);
 }
 
+
+// Weight -> speed gauge: the dial number visibly becomes stone speed.
+function speedGauge(ctx, x, y, weight, speed, live) {
+  const w = 196, h = 40;
+  ctx.fillStyle = '#0d2b3ae6'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 12); ctx.fill();
+  ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 15px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText(`${live ? 'SPEED' : 'WEIGHT ' + weight + ' →'} ${speed.toFixed(1)} m/s`, x, y - 3);
+  ctx.fillStyle = '#ffffff33'; ctx.beginPath(); ctx.roundRect(x - 82, y + 6, 164, 8, 4); ctx.fill();
+  const g = ctx.createLinearGradient(x - 82, 0, x + 82, 0);
+  g.addColorStop(0, '#22c58d'); g.addColorStop(0.65, '#ffd75e'); g.addColorStop(1, '#e23b2e');
+  ctx.fillStyle = g; ctx.beginPath();
+  ctx.roundRect(x - 82, y + 6, Math.max(10, 164 * Math.min(1, speed / 6.4)), 8, 4); ctx.fill();
+}
+function countingStones(state) {
+  const inPlay = state.stones.map((s) => ({ s, d: distToButton(s) }))
+    .filter((o) => o.d <= SHEET.houseR + SHEET.stoneR).sort((p, q) => p.d - q.d);
+  if (!inPlay.length) return [];
+  const winner = inPlay[0].s.team;
+  const rivalBest = inPlay.find((o) => o.s.team !== winner)?.d ?? Infinity;
+  return inPlay.filter((o) => o.s.team === winner && o.d < rivalBest).map((o) => o.s);
+}
 export function drawScene(ctx, state, t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   surroundings(ctx, t);
@@ -445,21 +466,44 @@ export function drawScene(ctx, state, t) {
     pts.forEach((p, i) => { const [x, y] = toPx(p.x, p.y); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke(); ctx.setLineDash([]);
     const end = pts[pts.length - 1]; state._aimEnd = end;
-    pill(ctx, ...toPx(8.8, state.aimY * 0.55 - 0.85), state.curl > 0 ? 'CURL ↻ BENDS IN' : '↺ CURL BENDS IN', '900 17px system-ui', '#7ef0c1', 'center');
+    pts.forEach((p, i) => { if (i % 5 || i === 0) return; const [gx, gy] = toPx(p.x, p.y);
+      ctx.strokeStyle = '#ff7a1acc'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(gx, gy, 17, 13.5, 0, 0, 7); ctx.stroke(); });
+    const [lx, ly] = toPx(10.6, state.aimY * 0.55 - 1.15);
+    ctx.fillStyle = '#b34a00'; ctx.font = '900 14px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(state.curl > 0 ? 'PREDICTED CURL ↻' : '↺ PREDICTED CURL', lx, ly);
   }
   if (state.replayPath?.length > 1) {
     ctx.strokeStyle = '#9333ea'; ctx.lineWidth = 5; ctx.setLineDash([4, 8]); ctx.beginPath();
     state.replayPath.forEach((p, i) => { const [x, y] = toPx(p.x, p.y); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke(); ctx.setLineDash([]);
+    const rp = state.replayPath[Math.floor(state.replayPath.length * 0.5)];
+    const [rx, ry] = toPx(rp.x, rp.y);
+    ctx.fillStyle = '#7e22ce'; ctx.font = '900 14px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('↩ REPLAY GHOST', rx, ry - 26);
   }
   const shot = state.stones.filter((s) => distToButton(s) <= SHEET.houseR + SHEET.stoneR)
     .sort((a, b) => distToButton(a) - distToButton(b))[0];
   for (const s of state.stones) drawStone(ctx, s, s === shot, s === state.movingStone);
+  countingStones(state).forEach((s, i) => { const [x, y] = toPx(s.x, s.y);
+    ctx.strokeStyle = '#00a86b'; ctx.lineWidth = 4; ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.ellipse(x, y + 4, 34, 27, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#00a86b'; ctx.beginPath(); ctx.arc(x + 30, y - 24, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 13px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('✓', x + 30, y - 19); });
+  if (shot) { const [x, y] = toPx(shot.x, shot.y);
+    ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(x, y + 4, 40, 32, 0, 0, 7); ctx.stroke();
+    pill(ctx, x, y - 52, '★ SHOT STONE', '900 12px system-ui', '#ffd75e', 'center'); }
   if (state.aiming && state._aimEnd) { const [ex, ey] = toPx(state._aimEnd.x, state._aimEnd.y);
     ctx.strokeStyle = '#e23b2e'; ctx.lineWidth = 5; ctx.setLineDash([8, 6]);
     ctx.beginPath(); ctx.arc(ex, ey, SHEET.stoneR * SX * 1.55, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#e23b2e'; ctx.beginPath(); ctx.arc(ex, ey, 5, 0, 7); ctx.fill(); }
   if (state.movingStone) drawSweepers(ctx, state.movingStone, state.sweeping, t);
+  if (state.aiming) speedGauge(ctx, 252, 196, state.weight, state.aimSpeed, false);
+  if (state.movingStone) { const [mx, my] = toPx(state.movingStone.x, state.movingStone.y);
+    speedGauge(ctx, mx, my + 104, state.weight,
+      Math.hypot(state.movingStone.vx, state.movingStone.vy), true); }
   for (const p of state.particles) {
     const [x, y] = toPx(p.x, p.y), r = 32 + (1 - p.life) * 48;
     ctx.strokeStyle = `rgba(255,183,5,${p.life})`; ctx.lineWidth = 5;
@@ -467,14 +511,17 @@ export function drawScene(ctx, state, t) {
     ctx.fillStyle = `rgba(255,235,160,${p.life})`;
     for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.4;
       ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.25, y + Math.sin(a) * r * 1.25, 4.5, 0, 7); ctx.fill(); }
-    pill(ctx, x, y - r - 26, '💥 TAKEOUT!', '900 24px system-ui', '#ffb3a7', 'center');
+    pill(ctx, x, y - r - 20, '💥 HIT!', '900 18px system-ui', '#ffb3a7', 'center');
   }
   ctx.restore();
   if (state.trophy) trophy(ctx, t);
-  pill(ctx, 22, 42, 'SWEEP BENDS THE STONE', '900 26px system-ui', '#ffd75e');
-  const proj = state.projection;
-  pill(ctx, W - 22, 42, proj.team ? `COUNTING: ${TEAMS[proj.team].name} +${proj.points}` : 'HOUSE EMPTY',
-    '900 22px system-ui', '#7ef0c1', 'right');
-  pill(ctx, W - 22, H - 24, state.statsLine, '800 17px system-ui', '#bfe3ef', 'right');
-  pill(ctx, 22, H - 24, 'DRAW · GUARD · TAKEOUT · FREEZE', '800 17px system-ui', '#ffffff');
+  const proj = state.projection; // ONE status strip: mechanic · state · counting · camera
+  ctx.fillStyle = '#0d2b3ae8'; ctx.beginPath(); ctx.roundRect(14, 8, W - 28, 42, 14); ctx.fill();
+  ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd75e'; ctx.font = '900 20px system-ui';
+  ctx.fillText('🏮 SWEEP BENDS THE STONE', 30, 37);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 18px system-ui';
+  ctx.fillText(state.strip, W / 2 + 60, 37);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#7ef0c1'; ctx.font = '900 17px system-ui';
+  ctx.fillText(`${proj.team ? `COUNTING ${TEAMS[proj.team].name} +${proj.points}` : 'HOUSE EMPTY'} · 📷 ${state.camera.toUpperCase()} CAM`, W - 30, 37);
 }

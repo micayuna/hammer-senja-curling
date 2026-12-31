@@ -211,7 +211,7 @@ function loadScene(name) {
       s.trail = Array.from({ length: 36 }, (_, i) => ({ x: 5.4 + i * 0.23, y: -0.1 - (i / 36) * 0.85 + Math.sin(i / 9) * 0.07, life: 1 }));
       g.stones.push(s); g.movingStone = s; g.phase = 'slide'; g.sweepHeld = true; g.sweepSide = 1;
       g.thrown.you = 5;
-      showBanner('SWEEP! Brushing bends it in!', 'End 3 · hammer YOU · swept ice = less friction.', true);
+      hideBanner();
       setStatus('Sweeping bends the stone — hold S and steer with the mouse side.');
     }
     if (name === 'takeout') { // house close-up at impact: rival stone flying out
@@ -219,20 +219,21 @@ function loadScene(name) {
       const hit = g.stones.find((s) => s.team === 'rival' && Math.abs(s.x - 19.9) < 0.1);
       if (hit) { hit.x = 21.3; hit.y = -2.05; }
       g.particles = [{ x: 19.9, y: -0.55, life: 1 }]; g.phase = 'between';
-      showBanner('TAKEOUT! Their shot stone is out 💥', 'Weight 84 · hit & roll · hammer still to come.', true);
+      g.replayPath = Array.from({ length: 30 }, (_, i) => ({ x: 8 + i * 0.42, y: -1.5 + Math.sin(i / 7) * 0.5 + i * 0.032 }));
+      hideBanner();
       setStatus('Takeout landed — house is yours to count.'); }
     if (name === 'aim') { // full sheet: orange aim line curling hack -> button
       g.aimY = -1.75; g.weight = 62; $('weight').value = 62;
-      showBanner('DRAW TO THE BUTTON 🎯', 'Curl bends around the guard — weight 62 stops on the button.', true);
+      hideBanner();
       setStatus('Your stone 5 of 8 — draw around the guard to the button.'); }
   }
   if (name === 'final') {
     g.end = 8; g.score = { you: 7, rival: 5 }; g.hammer = 'rival';
     g.endScores = [{you:2,rival:0},{you:0,rival:2},{you:2,rival:0},{you:0,rival:1},{you:1,rival:0},{you:0,rival:2},{you:2,rival:0},{you:0,rival:0}];
-    place('you', 19.45, 0.18); place('rival', 19.95, -0.7); place('you', 18.8, -0.85);
+    g.focusStone = place('you', 19.45, 0.18); place('rival', 19.95, -0.7); place('you', 18.8, -0.85);
     place('rival', 20.6, 0.75); place('you', 17.9, 1.35); place('rival', 16.1, 0.3);
-    g.thrown = { you: 8, rival: 8 }; g.phase = 'over'; g.trophy = true; g.stats = { takeouts: 5, drawsIn: 9, shots: 32 };
-    showBanner('🏆 YOU WIN THE LANTERN CUP!', 'Final 7 — 5 · 8 ends · hammer decided it.', true);
+    g.thrown = { you: 8, rival: 8 }; g.phase = 'over'; g.trophy = true; g.camera = 'follow'; $('cameraBtn').textContent = '📷 FOLLOW'; g.stats = { takeouts: 5, drawsIn: 9, shots: 32 };
+    hideBanner();
     setStatus('Full time under the lanterns — NEW MATCH to play again.');
   }
   renderScoreboard(g); syncWeight();
@@ -259,8 +260,14 @@ function frame(now) {
   if (!new URLSearchParams(location.search).has('scene'))
     g.particles = g.particles.filter((p) => (p.life -= dt * 1.6) > 0);
   const proj = scoreHouse(g.stones);
+  const strip = g.trophy ? '🏆 LANTERN CUP FINAL'
+    : g.particles.length && g.phase !== 'slide' ? '💥 TAKEOUT!'
+    : g.sweepHeld && g.phase === 'slide' ? '🧹 SWEEPING — BENDING IT IN'
+    : g.phase === 'aim' && g.turn === 'you' ? `🎯 ${g.shot.toUpperCase()} · WEIGHT ${g.weight} → ${speedForWeight(g.weight).toFixed(1)} m/s`
+    : g.phase === 'slide' ? 'STONE AWAY…' : 'LANTERN CUP';
   drawScene(ctx, {
-    stones: g.stones, camera: g.camera, focus: g.movingStone,
+    stones: g.stones, camera: g.camera, focus: g.movingStone || g.focusStone,
+    strip, weight: g.weight, aimSpeed: speedForWeight(g.weight),
     aiming: g.phase === 'aim' && g.turn === 'you', aimY: g.aimY, curl: g.curl,
     aimPath: g.phase === 'aim' && g.turn === 'you' ? aimPath() : [],
     movingStone: g.movingStone, sweeping: g.sweepHeld && g.phase === 'slide',
