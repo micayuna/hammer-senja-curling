@@ -1,8 +1,10 @@
 # BUTTON OR BUST — Curling: Sweep Bends the Stone
 
-![make.fun](https://make.fun/badge/best-curling-game-20261228-2125/entry)
-![curling](https://make.fun/badge/best-curling-game-20261228-2125/game)
-![offline](https://make.fun/badge/best-curling-game-20261228-2125/offline)
+![make.fun](https://make.fun/badge/best-curling-game-20261228-2125.svg)
+![rank](https://make.fun/badge/best-curling-game-20261228-2125/micayuna/hammer-senja-curling/rank.svg)
+![reward](https://make.fun/badge/best-curling-game-20261228-2125/micayuna/hammer-senja-curling/reward.svg)
+
+[make.fun competition](https://make.fun/c/best-curling-game-20261228-2125)
 
 A complete curling game in the browser: 8 ends against Bimo the AI skip,
 hammer and last-stone advantage, free-guard rule, hog line, draw / guard /
