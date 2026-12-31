@@ -148,7 +148,7 @@ function syncWeight() {
 // ---- Input: mouse aim, keys, buttons (all wired, no pajangan) ----
 function canvasPoint(e) {
   const r = canvas.getBoundingClientRect();
-  return [(e.clientX - r.left) * (1280 / r.width), (e.clientY - r.top) * (600 / r.height)];
+  return [(e.clientX - r.left) * (1280 / r.width), (e.clientY - r.top) * (660 / r.height)];
 }
 canvas.addEventListener('pointermove', (e) => {
   const [, py] = canvasPoint(e);
