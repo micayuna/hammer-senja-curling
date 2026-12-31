@@ -1,14 +1,22 @@
-# HAMMER SENJA — Lantern Curling Championship
+# BUTTON OR BUST — Curling: Sweep Bends the Stone
 
-[![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
-[![rank](https://make.fun/badge/best-curling-game-20261228-2125/micayuna/hammer-senja-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
-[![reward](https://make.fun/badge/best-curling-game-20261228-2125/micayuna/hammer-senja-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+![make.fun](https://make.fun/badge/best-curling-game-20261228-2125/entry)
+![curling](https://make.fun/badge/best-curling-game-20261228-2125/game)
+![offline](https://make.fun/badge/best-curling-game-20261228-2125/offline)
 
-8-end top-down curling under festival lanterns: shot calls (draw / takeout / guard / freeze),
-curl physics, sweeping that bends the line, elastic granite collisions, hammer advantage,
-four ice conditions, and an AI skip who reads the house. Keyboard + mouse, no network.
+A complete curling game in the browser: 8 ends against Bimo the AI skip,
+hammer and last-stone advantage, free-guard rule, hog line, draw / guard /
+takeout / freeze shot calls, curl you can read on the aim line — and the
+signature mechanic: **sweeping bends the stone** toward your broom side
+while carrying it farther, leaving a polished brush trail on the ice.
 
-Play: open `game/index.html` in desktop Chrome. Mouse aim, ↑↓ weight, 1–4 shot call,
-Space deliver, hold S to sweep, Z zoom the house, P pause.
+Play: open `game/index.html` (no network, no build step). Mouse aims,
+↑/↓ weight, Q/E curl, SPACE throws, hold S to sweep, C camera
+(Sheet/House/Follow), R replay ghost, H help.
 
-MIT licensed.
+Source split by job: `game/js/config.js` (sheet + shot calls),
+`physics.js` (slide, curl, sweep bend, collisions, scoring),
+`ai-skip.js` (Bimo reads the house), `rink-art.js` (top-down lantern rink),
+`hud.js` (scoreboard), `audio.js` (WebAudio), `main-game.js` (match flow).
+
+MIT licensed. Original names, art and sounds.

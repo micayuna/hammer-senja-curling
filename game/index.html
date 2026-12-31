@@ -1,9 +1,63 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HAMMER SENJA — Lantern Curling Championship</title><link rel="stylesheet" href="src/style.css"></head>
-<body><main id="wrap"><canvas id="game" width="1280" height="720" aria-label="Hammer Senja curling game"></canvas>
-<div id="bar">
-<button data-shot="draw">1 DRAW</button><button data-shot="takeout">2 TAKEOUT</button><button data-shot="guard">3 GUARD</button><button data-shot="freeze">4 FREEZE</button>
-<button id="curl">CURL: IN ⟳</button><button id="deliver" class="big">▶ DELIVER (Space)</button><button id="sweep" class="big">🧹 SWEEP hold S</button>
-<button id="arena">ARENA 3D · PASCAL</button><button id="zoom">ZOOM HOUSE</button><button id="sound">SOUND ON</button><button id="restart">RESTART</button>
-</div><p id="help">Mouse aim · ↑↓ weight · ←→ line · 1–4 shot call · Space deliver · hold S / SWEEP to brush (less friction, straighter line) · Z zoom · P pause</p></main>
-<script type="module" src="src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUTTON OR BUST — Curling: Sweep Bends the Stone</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="scoreboard">
+  <div class="brand"><span class="lantern">🏮</span> BUTTON OR BUST <small>CURLING</small></div>
+  <div class="score-cell"><label>END</label><strong id="endLabel">1 / 8</strong></div>
+  <div class="score-cell you"><label><i class="dot red"></i>YOU</label><strong id="scoreYou">0</strong><span id="pipsYou" class="pips"></span></div>
+  <div class="score-cell rival"><label><i class="dot gold"></i>BIMO · AI SKIP</label><strong id="scoreRival">0</strong><span id="pipsRival" class="pips"></span></div>
+  <div class="score-cell hammer"><label>🔨 HAMMER</label><strong id="hammerLabel">YOU</strong></div>
+  <div id="endTable" aria-label="Score by end"></div>
+</header>
+
+<main id="stage">
+  <canvas id="rink" width="1280" height="600"></canvas>
+  <div id="banner" class="hidden"></div>
+  <div id="help" class="hidden">
+    <h2>How to play — Button or Bust</h2>
+    <p><b>Goal:</b> after 8 stones each, only the team closest to the button scores — one point per stone closer than the rival's best. Winner of an end throws first next end, so the other team keeps the <b>hammer</b> (last stone).</p>
+    <p><b>Aim</b> with mouse or ←/→ · <b>Weight</b> ↑/↓ or slider · <b>Curl</b> Q/E · <b>Throw</b> SPACE or THROW · <b>Sweep</b> hold S / hold mouse / hold SWEEP — sweeping bends the stone toward your broom side and carries it farther.</p>
+    <p><b>Shot calls:</b> DRAW to the button, GUARD the front, TAKEOUT their best stone, FREEZE onto a stone. Guards in the free-guard zone cannot be removed by the first four stones. Stones stopping short of the hog line are removed.</p>
+    <p>Keys: C camera (Sheet/House/Follow) · R replay · P pause · M mute · H help.</p>
+    <button id="closeHelp">Back to the ice</button>
+  </div>
+</main>
+
+<footer id="controls">
+  <div class="group" id="shotCalls">
+    <button data-shot="draw" class="shot active">🎯 DRAW</button>
+    <button data-shot="guard" class="shot">🛡️ GUARD</button>
+    <button data-shot="takeout" class="shot">💥 TAKEOUT</button>
+    <button data-shot="freeze" class="shot">🧊 FREEZE</button>
+    <button id="curlBtn" title="Curl direction (Q/E)">CURL ↻ IN</button>
+  </div>
+  <div class="group weight">
+    <label for="weight">WEIGHT <span id="weightName">Draw</span></label>
+    <input id="weight" type="range" min="30" max="100" value="62">
+    <span id="weightVal">62</span>
+  </div>
+  <div class="group">
+    <button id="throwBtn" class="primary">THROW ▶</button>
+    <button id="sweepBtn" class="sweep">🧹 HOLD TO SWEEP</button>
+  </div>
+  <div class="group small">
+    <button id="cameraBtn">📷 SHEET</button>
+    <button id="replayBtn">↩ REPLAY</button>
+    <button id="soundBtn">🔊</button>
+    <button id="helpBtn">? HELP</button>
+    <label>Ice <select id="iceSel"><option value="0.46">Fast</option><option value="0.55" selected>Standard</option><option value="0.66">Grippy</option></select></label>
+    <label>AI <select id="aiSel"><option value="0.16">Club</option><option value="0.09" selected>Pro</option><option value="0.045">World</option></select></label>
+    <label>Ends <select id="endsSel"><option>4</option><option selected>8</option><option>10</option></select></label>
+    <button id="newBtn">↻ NEW MATCH</button>
+  </div>
+  <div id="statusLine">Your stone — aim at the button, then THROW.</div>
+</footer>
+<script type="module" src="js/main-game.js"></script>
+</body>
+</html>
