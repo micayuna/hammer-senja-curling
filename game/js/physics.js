@@ -7,6 +7,7 @@ export function launchStone(team, aimY, weightSpeed, curlDir) {
   return {
     team, x: SHEET.hackX, y: 0, vx: (dx / len) * weightSpeed, vy: (dy / len) * weightSpeed,
     spin: curlDir, angle: 0, moving: true, thrown: true, touched: false, trail: [],
+    launchSpeed: weightSpeed, sweepGain: 0, bend: 0,
   };
 }
 
@@ -25,6 +26,8 @@ export function stepStones(stones, dt, iceFriction, sweep) {
     const px = -s.vy / speed, py = s.vx / speed;
     s.vx += px * curlAccel * dt; s.vy += py * curlAccel * dt;
     if (swept) { // broom bend: push sideways toward the sweep side
+      s.sweepGain = (s.sweepGain || 0) + iceFriction * 0.14 * dt; // speed saved vs unswept
+      s.bend = (s.bend || 0) + sweep.side * 0.24 * dt; // metres of live bend
       s.y += sweep.side * 0.24 * dt; // broom bend: line shifts, speed stays honest
       s.trail.push({ x: s.x, y: s.y, life: 1 });
     }

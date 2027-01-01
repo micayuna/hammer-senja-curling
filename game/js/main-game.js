@@ -199,8 +199,8 @@ function place(team, x, y) { const s = launchStone(team, 0, 0, 1); Object.assign
 function loadScene(name) {
   newMatch(); clearTimeout(g.aiTimer);
   if (name === 'cover' || name === 'aim' || name === 'takeout') {
-    g.end = 3; g.score = { you: 4, rival: 3 }; g.hammer = 'you';
-    g.endScores = [{ you: 2, rival: 0 }, { you: 2, rival: 3 }];
+    g.end = 6; g.score = { you: 7, rival: 4 }; g.hammer = 'you';
+    g.endScores = [{you:2,rival:0},{you:2,rival:3},{you:0,rival:1},{you:1,rival:0},{you:2,rival:0}];
     place('rival', 19.9, -0.55); place('you', 19.15, 0.62); place('rival', 18.35, 1.05);
     place('you', 20.55, 0.85); place('rival', 17.4, -2.05); place('you', 16.2, 1.95);
     place('rival', 16.9, -2.35); place('you', 21.3, -1.35);
@@ -208,11 +208,11 @@ function loadScene(name) {
     g.stats = { takeouts: 2, drawsIn: 3, shots: 12 };
     if (name === 'cover') { // mid-sweep hero: big stone + two sweepers bending it in
       const s = launchStone('you', -0.4, 3.4, 1); s.x = 13.4; s.y = -0.95; s.vx = 2.6; s.vy = 0.3;
-      s.trail = Array.from({ length: 36 }, (_, i) => ({ x: 5.4 + i * 0.23, y: -0.1 - (i / 36) * 0.85 + Math.sin(i / 9) * 0.07, life: 1 }));
+      s.sweepGain = 0.42; s.bend = 0.58; s.trail = Array.from({ length: 36 }, (_, i) => ({ x: 5.4 + i * 0.23, y: -0.1 - (i / 36) * 0.85 + Math.sin(i / 9) * 0.07, life: 1 }));
       g.stones.push(s); g.movingStone = s; g.phase = 'slide'; g.sweepHeld = true; g.sweepSide = 1;
       g.thrown.you = 5;
       hideBanner();
-      setStatus('Sweeping bends the stone — hold S and steer with the mouse side.');
+      setStatus('Sweeping bends the stone — hold S, steer with mouse side. Stats: takeouts 2 · in house 3 · 🔊 sound on.');
     }
     if (name === 'takeout') { // house close-up at impact: rival stone flying out
       applyShotCall('takeout'); g.camera = 'house'; $('cameraBtn').textContent = '📷 HOUSE';
@@ -222,10 +222,10 @@ function loadScene(name) {
       g.replayPath = Array.from({ length: 30 }, (_, i) => ({ x: 8 + i * 0.42, y: -1.5 + Math.sin(i / 7) * 0.5 + i * 0.032 }));
       hideBanner();
       setStatus('Takeout landed — house is yours to count.'); }
-    if (name === 'aim') { // full sheet: orange aim line curling hack -> button
-      g.aimY = -1.75; g.weight = 62; $('weight').value = 62;
+    if (name === 'aim') { // guard call: aim line ends in the free-guard zone
+      applyShotCall('guard'); g.aimY = 0.4;
       hideBanner();
-      setStatus('Your stone 5 of 8 — draw around the guard to the button.'); }
+      setStatus('Guard call — park it in the free-guard zone, first four stones cannot remove it.'); }
   }
   if (name === 'final') {
     g.end = 8; g.score = { you: 7, rival: 5 }; g.hammer = 'rival';
@@ -270,7 +270,7 @@ function frame(now) {
     strip, weight: g.weight, aimSpeed: speedForWeight(g.weight),
     aiming: g.phase === 'aim' && g.turn === 'you', aimY: g.aimY, curl: g.curl,
     aimPath: g.phase === 'aim' && g.turn === 'you' ? aimPath() : [],
-    movingStone: g.movingStone, sweeping: g.sweepHeld && g.phase === 'slide',
+    movingStone: g.movingStone, sweeping: g.sweepHeld && g.phase === 'slide', sweepSide: g.sweepSide,
     particles: g.particles, replayPath: g.replayPath, projection: proj, trophy: g.trophy,
     statsLine: `takeouts ${g.stats.takeouts} · in house ${g.stats.drawsIn} · stone ${Math.min(8, g.thrown.you + 1)}/8`,
   }, now / 1000);

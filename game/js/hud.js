@@ -12,7 +12,7 @@ export function renderScoreboard(g) {
   let rows = '<table><tr><th>END</th>' +
     Array.from({ length: g.totalEnds }, (_, i) => `<th>${i + 1}</th>`).join('') + '<th>Σ</th></tr>';
   for (const team of ['you', 'rival']) {
-    rows += `<tr><td>${team === 'you' ? 'YOU' : 'BIMO'}</td>` +
+    rows += `<tr><td>${team === 'you' ? 'YOU' : 'BIMO'}${g.hammer === team ? ' 🔨' : ''}</td>` +
       Array.from({ length: g.totalEnds }, (_, i) => `<td>${g.endScores[i]?.[team] ?? '·'}</td>`).join('') +
       `<td><b>${g.score[team]}</b></td></tr>`;
   }
